@@ -1,0 +1,24 @@
+# This CITATION.cff file was generated with cffinit.
+# Visit https://bit.ly/cffinit to generate yours today!
+
+cff-version: 1.2.0
+title: DarkCooling
+message: >-
+  If you use this software, please cite it using the
+  metadata from this file.
+type: software
+authors:
+  - given-names: Karen
+    family-names: Macías Cárdenas
+    affiliation: Instituto de Física Teórica (IFT UAM/CSIC)
+    orcid: 'https://orcid.org/0000-0002-6963-4007'
+repository-code: 'https://github.com/Karen-Macias/Dark-Cooling'
+abstract: >-
+  Calculates cooling bounds of new light particles produced
+  in Core-Collapse Supernovae (CCSNe) via a Variable
+  Eddington Factor (VEF) method for a time snapshot and
+  CCSNe model that the user inputs.
+keywords:
+  - Dark Matter
+  - Core-Collapse Supernovae
+  - Light Particles
