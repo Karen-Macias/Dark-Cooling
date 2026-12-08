@@ -39,6 +39,8 @@ Python 3 with
 pip install numpy scipy pandas matplotlib vegas tqdm
 ```
 
+Minimum versions: Python 3.8 and scipy 1.6 (`scipy.integrate.trapezoid`). numpy 1.x and 2.x both work.
+
 The rates run in parallel with `multiprocessing` (number of processes: `nproc` in the config, all cores by default).
 
 ## 3. Input data
