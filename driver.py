@@ -872,6 +872,11 @@ def _merged_L_one(cfg_r, dirs_r, kind, mc, mZ, n_in, key="L"):
         g = (np.array([float(d["g"]) for d in res]) if all(isinstance(d, dict) and "g" in d for d in res)
              else cg)
         L = 2.0 * np.asarray([d[key][n_in] for d in res], float) * _L_TO_ERGS
+        if key == "L_diffusion":
+            # only where the diffusion post-processing changed L at the neutrinosphere node, i.e. some
+            # momentum bin there is in a diffusion regime; elsewhere L_diffusion is the full VEF L
+            sw = np.array([np.any(np.asarray(d["regime"])[n_in] > 0) for d in res])
+            L = np.where(sw, L, np.nan)
     else:
         f = os.path.join(dirs_r["ref_transport"], f"L_{ts}_{kind}.npy")
         if not os.path.exists(f):
@@ -1049,8 +1054,10 @@ def make_bound_plot(cfg, dirs, grids, extra_configs=(), n_fine_m=200):
 
 
 def make_luminosity_mosaic(cfg, dirs, grids, extra_configs=()):
-    """L_tot = 2 L_chi at r_nu against the coupling, one panel per mass: full VEF (L), full VEF with
-    the diffusion post-processing (L_diffusion), the reference cases on disk, and L_ref. With extra
+    """L_tot = 2 L_chi at r_nu against the coupling, one panel per mass (a single panel with the legend
+    inside when there is one mass): full VEF (L), full VEF with
+    the diffusion post-processing (L_diffusion, drawn only at the couplings where some momentum bin
+    at the neutrinosphere node is diffusive), the reference cases on disk, and L_ref. With extra
     runs, every mass is merged by coupling value."""
     n_in = grids["n_in"]
     pairs, extras = _merged_runs(cfg, extra_configs)
@@ -1070,8 +1077,18 @@ def make_luminosity_mosaic(cfg, dirs, grids, extra_configs=()):
     data = {(kind, key): _load_merged(cfg, dirs, extras, pairs, kind, n_in, key)
             for kind, key, *_ in curves}
 
-    fig, axes = plt.subplots(nrow, ncol, figsize=(3.2 * ncol, 2.6 * nrow),
-                             squeeze=False, sharex=True, sharey=True)
+    # lower y limit of the single panel: the smallest luminosity computed (the mosaic keeps 1e51)
+    _vals = [Z[np.isfinite(Z) & (Z > 0)] for _, Z in data.values() if Z is not None]
+    _vals = np.concatenate(_vals) if _vals else np.array([])
+    y_min = float(_vals.min()) if _vals.size else 1e51
+
+    single = N == 1                          # one mass: a single panel, legend inside
+    if single:
+        fig, ax0 = plt.subplots(1, 1, figsize=(5, 4))
+        axes = [[ax0]]
+    else:
+        fig, axes = plt.subplots(nrow, ncol, figsize=(3.2 * ncol, 2.6 * nrow),
+                                 squeeze=False, sharex=True, sharey=True)
     for idx, (mc, mZ) in enumerate(pairs):
         ax = axes[idx // ncol][idx % ncol]
         ax.axhline(cfg.reference_luminosity, c="0.4", ls="--", lw=1.0)
@@ -1080,11 +1097,17 @@ def make_luminosity_mosaic(cfg, dirs, grids, extra_configs=()):
             if Z is None:
                 continue
             ok = np.isfinite(Z[idx]) & (Z[idx] > 0)
-            if ok.any():
+            if not ok.any():
+                continue
+            if key == "L_diffusion":         # diffusive couplings only: gaps break the line, markers
+                ax.plot(cu, np.where(ok, Z[idx], np.nan), color=col, ls=ls, lw=1.8, marker="o", ms=3,
+                        label=lab)
+            else:
                 ax.plot(cu[ok], Z[idx][ok], color=col, ls=ls, lw=1.8, label=lab)
         ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_ylim(1e51, 1e57)
-        ax.set_title(rf"m$_\chi={mc:g}$ MeV, m$_\text{{Z'}}={mZ:g}$ MeV", fontsize=9)
+        ax.set_ylim(y_min if single else 1e51, 1e57)
+        if not single:
+            ax.set_title(rf"m$_\chi={mc:g}$ MeV, m$_\text{{Z'}}={mZ:g}$ MeV", fontsize=9)
     gx = np.concatenate([d[0] for d in data.values() if d[0] is not None] or [np.asarray(cfg.coupling_grid)])
     axes[0][0].set_xlim(gx.min(), gx.max())
     for j in range(N, nrow * ncol):
@@ -1093,12 +1116,20 @@ def make_luminosity_mosaic(cfg, dirs, grids, extra_configs=()):
         axes[i][0].set_ylabel("Luminosity [erg/s]")
     for j in range(ncol):
         axes[nrow - 1][j].set_xlabel("Coupling g")
-    handles = [Line2D([0], [0], color=col, ls=ls, lw=1.8, label=lab) for kind, key, lab, col, ls in curves
-               if data[(kind, key)][1] is not None]
+    handles = [Line2D([0], [0], color=col, ls=ls, lw=1.8, label=lab,
+                      marker="o" if key == "L_diffusion" else None, ms=3)
+               for kind, key, lab, col, ls in curves
+               if data[(kind, key)][1] is not None and np.isfinite(data[(kind, key)][1]).any()]
     handles.append(Line2D([0], [0], color="0.4", ls="--", lw=1.0, label=r"L$_\text{ref}$"))
-    fig.legend(handles=handles, loc="upper center", ncol=min(len(handles), 4),
-               fontsize=10, frameon=False, bbox_to_anchor=(0.5, 1.0))
-    fig.tight_layout(rect=[0, 0, 1, 0.94])
+    if single:
+        mc, mZ = pairs[0]
+        axes[0][0].legend(handles=handles, loc="lower center", fontsize=9,
+                          title=rf"m$_\chi={mc:g}$ MeV, m$_\text{{Z'}}={mZ:g}$ MeV", title_fontsize=9)
+        fig.tight_layout()
+    else:
+        fig.legend(handles=handles, loc="upper center", ncol=min(len(handles), 4),
+                   fontsize=10, frameon=False, bbox_to_anchor=(0.5, 1.0))
+        fig.tight_layout(rect=[0, 0, 1, 0.94])
     pdir = dirs["full_plots"] if cfg.mode == "full" else dirs["ref_plots"]
     pmode = getattr(cfg, "production_mode", "full")
     base = os.path.join(pdir, f"luminosity_vs_coupling_{cfg.case_name}_{cfg.mode}_{pmode}"
