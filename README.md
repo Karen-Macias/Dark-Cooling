@@ -48,7 +48,7 @@ The rates run in parallel with `multiprocessing` (number of processes: `nproc` i
 Two inputs per profile model, both from a core-collapse supernova simulation of choice (read in the format of the Garching group's SFHo models with muons):
 
 - **Profile**: a text file with 5 header lines and 25 columns (radius in cm, temperature, chemical potentials $\mu_{\nu_e}$ and $\mu_{\nu_\mu}$, gravitational lapse, ...), at one post-bounce time.
-- **Neutrino signal**: files `neutrino_signal_nu_<flavour>_*.txt` with columns time, luminosity [$10^{51}$ erg/s], $\langle E\rangle$, $\langle E^2\rangle$ for an observer at infinity, for $\nu_e$, $\bar\nu_e$, $\nu_\mu$, $\bar\nu_\mu$, $\nu_\tau$, $\bar\nu_\tau$.
+- **Neutrino signal**: files `neutrino_signal_nu_<flavour>_*.txt` with columns time, luminosity in units of $10^{51}$ erg/s, $\langle E\rangle$, $\langle E^2\rangle$ for an observer at infinity, for $\nu_e$, $\bar\nu_e$, $\nu_\mu$, $\bar\nu_\mu$, $\nu_\tau$, $\bar\nu_\tau$.
 
 Paths are set in the config, relative to `data_dir`:
 
