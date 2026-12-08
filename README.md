@@ -112,7 +112,7 @@ It compares the run with `expected_test.csv` and ends with `TEST PASSED` or `TES
 
 The convergence of every coupling (`converged`, `verify_dL`) is printed for information.
 
-**Results** are in `results/test_case1_mchi1_mZ3__fit/full/` (Sec. 8). In `plots/`, the luminosity plot shows $L_{\rm tot}$ rising with the coupling while the dark fermions stream freely, reaching a maximum, and falling once they are trapped. It crosses $L_{\rm ref}$ twice, at the lower coupling $g_{\rm lo}$ and at the upper coupling $g_{\rm hi}$. The full VEF curve and the curve with the diffusion post-processing coincide except in the trapped regime. With one mass, the bound plot shows the excluded interval between $g_{\rm lo}$ and $g_{\rm hi}$ at that mass.
+**Results** are in `results/test_case1_mchi1_mZ3__fit/full/` (Sec. 8). In `plots/`, the luminosity plot shows $L_{\rm tot}$ rising with the coupling while the dark fermions stream freely, reaching a maximum, and falling once they are trapped. It crosses $L_{\rm ref}$ twice, at the lower coupling $g_{\rm lo}$ and at the upper coupling $g_{\rm hi}$. The curve with the diffusion post-processing is drawn only at the couplings where the luminosity at the neutrinosphere is mostly diffusive (Sec. 8). With one mass, the bound plot shows the excluded interval between $g_{\rm lo}$ and $g_{\rm hi}$ at that mass.
 
 ## 5. Running your own case
 
@@ -226,7 +226,7 @@ results/<case_name>__<production_mode>[__zeronumu]/
         transport/DM/results_<tag>.npy  full VEF results
         transport/L_<tag>_<suffix>.npy  reference sweeps (reference/ folder, ann -> trap)
         plots/
-            bounds_<case>_<kind>_<production_mode>.csv/.npy    mchi, mphi, g_lo, g_hi
+            bounds_<case>_<kind>_<production_mode>.csv/.npy    mchi, mphi, g_lo, g_hi (+ F_diffusion_g_hi for the full VEF)
             mass_vs_coupling_*.png/.pdf                        excluded band
             luminosity_vs_coupling_*.png/.pdf                  L_tot(g) per mass
 ```
@@ -237,7 +237,7 @@ results/<case_name>__<production_mode>[__zeronumu]/
 |---|---|
 | `g`, `ig` | coupling and its grid index |
 | `L` | $L_\chi(r)$ per particle [MeV$^2$]. The bound uses $2L_\chi$ at the neutrinosphere node |
-| `L_diffusion` | $L_\chi(r)$ with the diffusion post-processing in optically thick bins (diagnostic) |
+| `L_diffusion`, `H_diffusion` | $L_\chi(r)$ and the flux with the diffusion post-processing in optically thick bins (diagnostic) |
 | `J`, `H`, `K`, `f_Edd`, `f_flux` | moments and closures, $[N_r, N_p]$ |
 | `F`, `F_prod` | partner-occupation ratios |
 | `f_eq`, `chi_ray`, `tau_avg` | equilibrium occupation, extinction, optical depth |
@@ -246,6 +246,14 @@ results/<case_name>__<production_mode>[__zeronumu]/
 | `skipped` | `True` for couplings not solved in `full_bracketed` mode (NaN arrays) |
 
 **Table 6.** Content of each result dictionary.
+
+**Diffusive share.** The share of the luminosity at the neutrinosphere carried by momentum bins in a diffusion regime (`regime > 0`) is
+
+$$
+\mathcal{F}_{\rm diffusion}=\frac{\int dE\,E\,p^2\,H_{\rm diffusion}(r_\nu,p)\,\big|_{\rm diffusive\ bins}}{\int dE\,E\,p^2\,H_{\rm diffusion}(r_\nu,p)} .
+$$
+
+The plots draw the curve with the diffusion post-processing only where $\mathcal{F}_{\rm diffusion}>\tfrac12$ (`F_DIFFUSION_MIN` in `driver.py`). The run prints $\mathcal{F}_{\rm diffusion}$ per coupling, and the full VEF bound table stores its value at $g_{\rm hi}$ (`F_diffusion_g_hi`, linear in $\log g$ between the solved couplings): whether the upper coupling is set in a diffusive regime.
 
 Conversion: $L\,[{\rm erg/s}]=L\,[{\rm MeV}^2]\,/\,(\hbar\,[{\rm MeV\,s}]\times{\rm erg2MeV})$, available in the driver as `_L_TO_ERGS`. The radial grid is not stored. It is rebuilt by `driver.build_grids(cfg)` (`r_fine`, with `n_in` the neutrinosphere node).
 

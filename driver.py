@@ -220,7 +220,7 @@ def build_grids(cfg):
                 mu_e_native=mu_e_interp(r_native/km2invmev),
                 mu_m_native=mu_m_interp(r_native/km2invmev),
                 r_fine=r_fine, T_fine=T_fine, n_in=n_in, r_ns_snapped=r_ns_snapped,
-                p_prod=p_prod, p_scat=p_scat)
+                p_prod=p_prod, p_scat=p_scat, p_of=pchi_prod)
 
 
 def snapshot_config(cfg_path, dirs, extra):
@@ -858,10 +858,31 @@ def _bounds_faithful_nan(coupl, Z, Lref, n_fine_g=2000):
     return g_lo, g_hi, Lpeak, gpeak
 
 
-def _merged_L_one(cfg_r, dirs_r, kind, mc, mZ, n_in, key="L"):
+F_DIFFUSION_MIN = 0.5      # diffusion curve drawn where the diffusive bins carry more than this share of L
+_trapz = getattr(np, "trapezoid", None) or np.trapz      # np.trapz is removed in recent numpy
+
+
+def F_diffusion(results, n_in, p, mass):
+    """Share of the luminosity at the neutrinosphere node carried by momentum bins in a diffusion
+    regime, per coupling:  INT dE E p^2 H_diffusion [diffusive bins] / INT dE E p^2 H_diffusion.
+    NaN where the luminosity is zero or the coupling was not solved."""
+    E = np.sqrt(p ** 2 + mass ** 2)
+    out = []
+    for d in results:
+        H = np.asarray(d["H_diffusion"], float)[n_in]
+        diff = np.asarray(d["regime"])[n_in] > 0
+        w = H * E * p ** 2
+        den = _trapz(w, E)
+        num = _trapz(np.where(diff, w, 0.0), E)
+        out.append(num / den if np.isfinite(den) and den != 0.0 else np.nan)
+    return np.array(out, float)
+
+
+def _merged_L_one(cfg_r, dirs_r, kind, mc, mZ, n_in, key="L", p_of=None):
     """(g, L_tot [erg/s]) of one mass from one run, or (None, None) if absent. kind 'vef' (full VEF
     results, quantity key) or a reference suffix ('trap', 'scatabs', ...). Couplings from the
-    result dicts ('g'), else the run's grid."""
+    result dicts ('g'), else the run's grid. key 'L_diffusion': only where F_diffusion > F_DIFFUSION_MIN
+    (NaN elsewhere); key 'F_diffusion': the share itself (needs p_of, the momentum grid of a mass)."""
     ts = tag(mc, mZ)
     cg = np.asarray(cfg_r.coupling_grid, float)
     if kind == "vef":
@@ -871,12 +892,14 @@ def _merged_L_one(cfg_r, dirs_r, kind, mc, mZ, n_in, key="L"):
         res = list(np.load(f, allow_pickle=True))
         g = (np.array([float(d["g"]) for d in res]) if all(isinstance(d, dict) and "g" in d for d in res)
              else cg)
-        L = 2.0 * np.asarray([d[key][n_in] for d in res], float) * _L_TO_ERGS
+        if key == "F_diffusion":
+            L = F_diffusion(res, n_in, p_of(mc, mZ), mc)
+        else:
+            L = 2.0 * np.asarray([d[key][n_in] for d in res], float) * _L_TO_ERGS
         if key == "L_diffusion":
-            # only where the diffusion post-processing changed L at the neutrinosphere node, i.e. some
-            # momentum bin there is in a diffusion regime; elsewhere L_diffusion is the full VEF L
-            sw = np.array([np.any(np.asarray(d["regime"])[n_in] > 0) for d in res])
-            L = np.where(sw, L, np.nan)
+            # only where the luminosity at the neutrinosphere is mostly diffusive
+            Fd = F_diffusion(res, n_in, p_of(mc, mZ), mc)
+            L = np.where(Fd > F_DIFFUSION_MIN, L, np.nan)
     else:
         f = os.path.join(dirs_r["ref_transport"], f"L_{ts}_{kind}.npy")
         if not os.path.exists(f):
@@ -907,14 +930,14 @@ def _merged_runs(cfg, extra_configs):
     return pairs, extras
 
 
-def _load_merged(cfg, dirs, extras, pairs, kind, n_in, key="L"):
+def _load_merged(cfg, dirs, extras, pairs, kind, n_in, key="L", p_of=None):
     """(union coupling grid, L_tot [n_mass, n_g] with NaN holes) merged BY COUPLING VALUE over this
     run and the extra runs (extra runs override/extend), or (None, None) without any data."""
     per, any_data = [], False
     for mc, mZ in pairs:
         acc = {}
         for c_, d_ in [(cfg, dirs)] + extras:
-            g1, L1 = _merged_L_one(c_, d_, kind, mc, mZ, n_in, key)
+            g1, L1 = _merged_L_one(c_, d_, kind, mc, mZ, n_in, key, p_of)
             if g1 is not None:
                 any_data = True
                 acc.update({float(a): float(b) for a, b in zip(g1, L1)})
@@ -934,7 +957,8 @@ def make_bound_plot(cfg, dirs, grids, extra_configs=(), n_fine_m=200):
     """Excluded band in the (mass, coupling) plane: L_tot = 2 L_chi at r_nu crossed with L_ref per
     mass (_bounds_faithful_nan), the full VEF band filled, the reference cases as lines, and the
     cfg.overlays curves (CSV with columns mass, coupling) in grey. Bound tables (mchi, mphi, g_lo,
-    g_hi) per kind as .csv/.npy. With extra runs, every mass is merged by coupling value and the
+    g_hi; for the full VEF also F_diffusion_g_hi, the diffusive share of L(r_nu) at g_hi) per kind
+    as .csv/.npy. With extra runs, every mass is merged by coupling value and the
     files get '_merged'."""
     n_in = grids["n_in"]
     Lref = cfg.reference_luminosity
@@ -976,11 +1000,26 @@ def make_bound_plot(cfg, dirs, grids, extra_configs=(), n_fine_m=200):
         # bound table (solved masses only, no closing nodes)
         mc_ok = np.array([q[0] for q in pairs], float)[order][ok_all]
         mz_ok = np.array([q[1] for q in pairs], float)[order][ok_all]
+        cols = ["mchi", "mphi", "g_lo", "g_hi"]
         tbl = np.column_stack([mc_ok, mz_ok, lo_all[ok_all], hi_all[ok_all]])
+        if kind == "vef":
+            # share of L(r_nu) in diffusive bins at g_hi, linear in log g between the solved couplings
+            cF, ZF = _load_merged(cfg, dirs, extras, pairs, "vef", n_in, "F_diffusion", grids["p_of"])
+            F_hi = np.full(len(pairs), np.nan)
+            for i in range(len(pairs)):
+                okF = np.isfinite(ZF[i])
+                if np.isfinite(g_hi[i]) and okF.sum() >= 2:
+                    F_hi[i] = np.interp(np.log(g_hi[i]), np.log(cF[okF]), ZF[i][okF])
+                if np.isfinite(g_hi[i]):
+                    print(f"  [plot] m_chi = {pairs[i][0]:g}, m_Z' = {pairs[i][1]:g} MeV: diffusive share of "
+                          f"L(r_nu) per coupling " + ", ".join(f"{a:.2e}: {b:.2f}" for a, b in zip(cF, ZF[i])
+                                                               if np.isfinite(b))
+                          + f";  at g_hi: {F_hi[i]:.2f}")
+            tbl = np.column_stack([tbl, F_hi[order][ok_all]])
+            cols.append("F_diffusion_g_hi")
         stem = f"bounds_{cfg.case_name}_{kind}_{pmode}{sfx}"
         np.save(os.path.join(pdir, stem + ".npy"), tbl)
-        pd.DataFrame(tbl, columns=["mchi", "mphi", "g_lo", "g_hi"]).to_csv(
-            os.path.join(pdir, stem + ".csv"), index=False)
+        pd.DataFrame(tbl, columns=cols).to_csv(os.path.join(pdir, stem + ".csv"), index=False)
         if not ok_all.any():
             print(f"  [plot] {kind}: L never reaches L_ref at any mass, no band")
             continue
@@ -1056,8 +1095,9 @@ def make_bound_plot(cfg, dirs, grids, extra_configs=(), n_fine_m=200):
 def make_luminosity_mosaic(cfg, dirs, grids, extra_configs=()):
     """L_tot = 2 L_chi at r_nu against the coupling, one panel per mass (a single panel with the legend
     inside when there is one mass): full VEF (L), full VEF with
-    the diffusion post-processing (L_diffusion, drawn only at the couplings where some momentum bin
-    at the neutrinosphere node is diffusive), the reference cases on disk, and L_ref. With extra
+    the diffusion post-processing (L_diffusion, drawn only at the couplings where the diffusive momentum
+    bins carry more than F_DIFFUSION_MIN of the luminosity at the neutrinosphere), the reference cases
+    on disk, and L_ref. With extra
     runs, every mass is merged by coupling value."""
     n_in = grids["n_in"]
     pairs, extras = _merged_runs(cfg, extra_configs)
@@ -1074,7 +1114,7 @@ def make_luminosity_mosaic(cfg, dirs, grids, extra_configs=()):
     styles = [("tab:blue", "--"), ("tab:green", "-."), ("tab:olive", ":"), ("tab:red", "--")]
     for c, (col, ls) in zip(_reference_cases(cfg), styles):
         curves.append((_REF_CASE_SUFFIX[c], "L", _REF_CASE_LABEL[c], col, ls))
-    data = {(kind, key): _load_merged(cfg, dirs, extras, pairs, kind, n_in, key)
+    data = {(kind, key): _load_merged(cfg, dirs, extras, pairs, kind, n_in, key, grids["p_of"])
             for kind, key, *_ in curves}
 
     # lower y limit of the single panel: the smallest luminosity computed (the mosaic keeps 1e51)
