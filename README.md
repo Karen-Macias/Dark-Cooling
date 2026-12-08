@@ -2,7 +2,7 @@
 
 DarkCooling computes supernova cooling bounds on a Dirac dark fermion $\chi$ coupled to neutrinos through a vector mediator $Z'$, with $g=\sqrt{g_\nu g_\chi}$. It solves the stationary Boltzmann transport of $\chi$ through the profile of a core-collapse supernova simulation of choice, energy-resolved, and finds the couplings at which the dark luminosity exceeds the neutrino luminosity at the neutrinosphere.
 
-Processes included in $\textit{full} mode:
+Processes included in $\textit{full}$ mode:
 
 - Any $s$-channel pair production and annihilation. In this case, $\nu\bar\nu\leftrightarrow\chi\bar\chi$, through the $Z'$ at finite width (on- and off-shell).
 - Any $t/u$-channel elastic scattering. In our case, $\chi\nu\to\chi\nu$.
