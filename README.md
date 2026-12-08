@@ -47,7 +47,7 @@ The rates run in parallel with `multiprocessing` (number of processes: `nproc` i
 
 ## 3. Input data
 
-Two inputs per profile model, both from a core-collapse supernova simulation of choice (read in the format of the Garching group's SFHo models with muons):
+Two inputs per profile model, both from a core-collapse supernova simulation of choice. These data files are not distributed with the code. Our results use the SFHo-s20.0-MUONS model at $t=1$ s with permission from the Garching Core-Collapse Supernova Data Archive (https://wwwmpa.mpa-garching.mpg.de/ccsnarchive/):
 
 - **Profile**: a text file with 5 header lines and 25 columns (radius in cm, temperature, chemical potentials $\mu_{\nu_e}$ and $\mu_{\nu_\mu}$, gravitational lapse, ...), at one post-bounce time.
 - **Neutrino signal**: files `neutrino_signal_nu_<flavour>_*.txt` with columns time, luminosity in units of $10^{51}$ erg/s, $\langle E\rangle$, $\langle E^2\rangle$ for an observer at infinity, for $\nu_e$, $\bar\nu_e$, $\nu_\mu$, $\bar\nu_\mu$, $\nu_\tau$, $\bar\nu_\tau$.
@@ -60,8 +60,6 @@ profiles    = {"hot": "hydro-SFHo-s20.0-MUONS-T=1.0001127.txt", ...}
 signal_dirs = {"hot": "luminosities_SFHo-s20.0-MUONS", ...}
 model = "hot"
 ```
-
-These data files are not distributed with the code. Our results use the SFHo-s20.0-MUONS model at $t=1$ s with permission from the Garching Core-Collapse Supernova Data Archive (https://wwwmpa.mpa-garching.mpg.de/ccsnarchive/):
 
 ```
 data_dir/
@@ -215,7 +213,7 @@ A config file is pure variable assignments. Copy `config_test.py` and edit it.
 | `case_name`, `model` | results folder name, profile and signal key |
 | `mchi_list`, `mphi_list` | mass pairs [MeV], paired one-to-one |
 | `coupling_grid`, `g0` | couplings, coupling of the scattering rates |
-| `coupling_power_m` | scattering scales as $(g/g_0)^{\rm coupling\_power\_m}$ (4) |
+| `coupling_power_m` | scattering scales as $(g/g_0)^{m}$ (4) |
 | `mode`, `reference_cases` | run mode (Table 4), reference sweeps |
 | `stats`, `zero_mu_numu` | Fermi-Dirac statistics, set $\mu_{\nu_\mu}=0$ (muon channels equal to the tau channel, cheaper) |
 | `production_mode`, `nwa_*` | rate method and fit settings (Sec. 6.2) |
