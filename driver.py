@@ -1028,7 +1028,10 @@ def make_bound_plot(cfg, dirs, grids, extra_configs=(), n_fine_m=200):
     ax.yaxis.set_major_locator(mticker.LogLocator(base=10.0, subs=(1.0,), numticks=20))
     ax.yaxis.set_minor_locator(mticker.LogLocator(base=10.0, subs=(0.2, 0.4, 0.6, 0.8), numticks=100))
     ax.yaxis.set_minor_formatter(mticker.NullFormatter())
-    ax.set_xlim(masses.min(), masses.max())
+    if masses.min() < masses.max():
+        ax.set_xlim(masses.min(), masses.max())
+    else:                                      # a single mass: a decade around it
+        ax.set_xlim(masses.min() / np.sqrt(10.0), masses.min() * np.sqrt(10.0))
     ax.set_ylim(g_all.min(), g_all.max())
     for axis in (ax.xaxis, ax.yaxis):          # ticks and frame above the filled band
         axis.set_zorder(10)
