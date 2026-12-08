@@ -130,7 +130,7 @@ def main():
         for _, row in e.iterrows():
             if not np.isfinite(row.L_tot) or row.L_tot < L_FLOOR * Lref:
                 continue
-            m = r[np.isclose(r.g, row.g, rtol=1e-6)]
+            m = r[np.isclose(r.g, row.g, rtol=1e-6, atol=0.0)]   # couplings go far below the default atol
             if m.empty or not np.isfinite(m.L_tot.iloc[0]):
                 print(f"  FAIL L_tot: coupling {row.g:.3e} missing"); n_bad += 1; continue
             n_cmp += 1
