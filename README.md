@@ -267,7 +267,7 @@ $$
 \mathcal{F}_{\rm diffusion}=\frac{\int dE\,E\,p^2\,H_{\rm diffusion}(r_\nu,p)\,\big|_{\rm diffusive\ bins}}{\int dE\,E\,p^2\,H_{\rm diffusion}(r_\nu,p)} .
 $$
 
-The plots draw the curve with the diffusion post-processing only where $\mathcal{F}_\mathrm{diffusion}>1/2$ (`F_DIFFUSION_MIN` in `driver.py`). The run prints $\mathcal{F}_{\rm diffusion}$ per coupling, and the full VEF bound table stores its value at $g_{\rm hi}$ (`F_diffusion_g_hi`, linear in $\log g$ between the solved couplings): whether the upper coupling is set in a diffusive regime.
+The plots draw the curve with the diffusion post-processing only where $$\mathcal{F}_\mathrm{diffusion}>1/2$$ (`F_DIFFUSION_MIN` in `driver.py`). The run prints it per coupling, and the full VEF bound table stores its value at $g_{\rm hi}$ (`F_diffusion_g_hi`, linear in $\log g$ between the solved couplings): whether the upper coupling is set in a diffusive regime.
 
 Conversion: $L\,[{\rm erg/s}]=L\,[{\rm MeV}^2]\,/\,(\hbar\,[{\rm MeV\,s}]\times{\rm erg2MeV})$, available in the driver as `_L_TO_ERGS`. The radial grid is not stored. It is rebuilt by `driver.build_grids(cfg)` (`r_fine`, with `n_in` the neutrinosphere node).
 
