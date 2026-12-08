@@ -59,7 +59,7 @@ signal_dirs = {"hot": "luminosities_SFHo-s20.0-MUONS", ...}
 model = "hot"
 ```
 
-These data files are not distributed with the code. The test case uses the Garching SFHo-s20.0-MUONS model at $t=1$ s:
+These data files are not distributed with the code. Our results use the SFHo-s20.0-MUONS model at $t=1$ s with permission from the Garching Core-Collapse Supernova Data Archive (https://wwwmpa.mpa-garching.mpg.de/ccsnarchive/):
 
 ```
 data_dir/
