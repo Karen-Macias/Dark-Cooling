@@ -173,7 +173,7 @@ For each coupling, the stationary transport equation of $\chi$ is solved per mom
 - a coupled two-moment solve for $J$ and $H$, closed by $f_{\rm Edd}$, gives the moments,
 - the two are iterated to convergence from a local-equilibrium start.
 
-The collision term contains production, annihilation with opacity $\kappa_{\rm ann}=\Gamma_{\rm prod}\left(1/f_{\rm eq}-1\right)$ (detailed balance with a thermal partner) rescaled by the ratio $F$ of the actual to the thermal partner occupation, and isoenergetic scattering truncated at Legendre order $\ell\le1$. Production uses the actual partner occupation through
+The collision term contains production, annihilation rate $\Gamma_{\rm ann}=\Gamma_{\rm prod}\left(1/f_{\rm eq}-1\right)$ (detailed balance with a thermal partner) rescaled by the ratio $F$ of the actual to the thermal partner occupation, and isoenergetic scattering truncated at Legendre order $\ell\le1$. Production uses the actual partner occupation through
 
 $$
 \Gamma_{\rm prod}=\left(1-F_{\rm prod}\right)\Gamma_{\rm prod}^{\rm no\,blocking}+F_{\rm prod}\,\Gamma_{\rm prod}^{\rm blocking}.
