@@ -47,7 +47,7 @@ The rates run in parallel with `multiprocessing` (number of processes: `nproc` i
 
 ## 3. Input data
 
-Two inputs per profile model, both from a core-collapse supernova simulation of choice. These data files are not distributed with the code. Our results use the SFHo-s20.0-MUONS model at $t=1$ s with permission from the Garching Core-Collapse Supernova Data Archive (https://wwwmpa.mpa-garching.mpg.de/ccsnarchive/):
+Two inputs per core-collapse supernova simulation of choice. These data files are not distributed with the code. Our results use the SFHo-s20.0-MUONS model at $t=1$ s with permission from the Garching Core-Collapse Supernova Data Archive (https://wwwmpa.mpa-garching.mpg.de/ccsnarchive/):
 
 - **Profile**: a text file with 5 header lines and 25 columns (radius in cm, temperature, chemical potentials $\mu_{\nu_e}$ and $\mu_{\nu_\mu}$, gravitational lapse, ...), at one post-bounce time.
 - **Neutrino signal**: files `neutrino_signal_nu_<flavour>_*.txt` with columns time, luminosity in units of $10^{51}$ erg/s, $\langle E\rangle$, $\langle E^2\rangle$ for an observer at infinity, for $\nu_e$, $\bar\nu_e$, $\nu_\mu$, $\bar\nu_\mu$, $\nu_\tau$, $\bar\nu_\tau$.
@@ -60,6 +60,7 @@ profiles    = {"hot": "hydro-SFHo-s20.0-MUONS-T=1.0001127.txt", ...}
 signal_dirs = {"hot": "luminosities_SFHo-s20.0-MUONS", ...}
 model = "hot"
 ```
+We invite the user to request the files to the Garching Archive, or provide files of their own with the same format.
 
 ```
 data_dir/
