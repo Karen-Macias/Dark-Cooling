@@ -15,19 +15,6 @@ $$
 
 with $L_\chi$ the luminosity per particle ($\chi$, and $\bar\chi$ contributes the same), $r_\nu$ the effective neutrinosphere and $L_{\rm ref}$ the local total neutrino luminosity there. The lower coupling $g_{\rm lo}$ is set by free-streaming emission, the upper coupling $g_{\rm hi}$ by trapping.
 
-## Quickstart
-
-```bash
-git clone https://github.com/Karen-Macias/Dark-Cooling
-cd Dark-Cooling
-pip install numpy scipy pandas matplotlib vegas tqdm
-# download the SFHo-s20.0-MUONS profile and neutrino signal from the Garching archive into data_dir/ (Sec. 3)
-python driver.py --config config_test.py
-python check_test.py --config config_test.py
-```
-
-This runs the test case (one mass pair, Sec. 4) and checks it against the reference values.
-
 ---
 
 ## 1. Files
@@ -44,11 +31,13 @@ This runs the test case (one mass pair, Sec. 4) and checks it against the refere
 
 **Table 1.** Files of the code.
 
-## 2. Requirements
+## 2. Installation
 
-Python 3 with
+Clone the repository and install the Python packages:
 
 ```bash
+git clone https://github.com/Karen-Macias/Dark-Cooling
+cd Dark-Cooling
 pip install numpy scipy pandas matplotlib vegas tqdm
 ```
 
