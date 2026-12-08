@@ -161,7 +161,7 @@ On a coarse native radial grid (36 shells to 100 km) and a 50-point momentum gri
 
 - **Production** $\Gamma_{\rm prod}$, twice: with the Pauli blocking of the partner $\bar\chi$ at its thermal occupation, and without it. The transport combines the two with the actual partner occupation (Sec. 6.3).
 - **Annihilation**, from the same Monte Carlo samples.
-- **Scattering**: the total, transport and non-isoenergetic absorption opacities, computed once at $g_0$ and scaled by $(g/g_0)^4$.
+- **Scattering**, computed once at $g_0$ and scaled by $(g/g_0)^4$: the isoenergetic total and transport opacities, which the full VEF transport uses, and the non-isoenergetic scatter-as-absorption opacity (energy transfer allowed), which only the `scatabs` reference sweep uses.
 
 Production modes: `full` evaluates the integral at every coupling. `fit` evaluates it at a few couplings, fits $\Gamma(g)=Ag^2+Bg^4$ per cell (on-shell plus off-shell), validates the fit on held-out couplings over the whole grid, and recomputes the integral where it misses.
 
@@ -185,7 +185,18 @@ $$
 L_\chi(r)=4\pi r^2\,\frac{g_s}{2\pi^2}\int dE\;E\,p^2\,H(r,p),\qquad g_s=2 .
 $$
 
-**Reference sweeps** (`reference_cases`) are single ray sweeps with fixed closures: `ann` (production and annihilation only, local equilibrium), and `scatloss`, `scatloss_tr`, `scatabs` (scattering as a pure loss with the isoenergetic total, isoenergetic transport, or non-isoenergetic absorption opacity). They are cheap, bracket the bound for `full_bracketed`, and serve as comparisons.
+**Reference sweeps** (`reference_cases`) are single ray sweeps with fixed closures (the partner thermal, no in-scattering):
+
+| Case | Label in the plots | Physics |
+|---|---|---|
+| `ann` | Reference annihilation | production and annihilation only, local equilibrium |
+| `scatloss` | Reference isoenergetic scattering | plus scattering as a pure loss at the isoenergetic total opacity |
+| `scatloss_tr` | Reference isoenergetic transport | plus scattering as a pure loss at the isoenergetic transport opacity |
+| `scatabs` | Reference scattering | plus scattering as a pure loss at the non-isoenergetic scatter-as-absorption opacity (any scattering removes the dark fermion, energy transfer allowed) |
+
+**Table 5.** Reference sweeps.
+
+They are cheap, bracket the bound for `full_bracketed`, and serve as comparisons. Only `scatabs` uses a non-isoenergetic rate. The full VEF transport, and so the bound, is isoenergetic.
 
 ### 6.4 Approximations
 
@@ -215,7 +226,7 @@ A config file is pure variable assignments. Copy `config_test.py` and edit it.
 | `extra_configs` | extra runs merged into the plots |
 | `data_dir`, `profiles`, `signal_dirs` | input data (Sec. 3) |
 
-**Table 5.** Configuration settings.
+**Table 6.** Configuration settings.
 
 Numerical settings that are not physics choices (radial interpolation of the rates, optional adaptive radial grid, grid-convergence checks, $r_{\rm cut}$ offset) are constants at the top of `driver.py`.
 
@@ -249,7 +260,7 @@ results/<case_name>__<production_mode>[__zeronumu]/
 | `converged`, `n_iter_outer`, `unconv_bins`, `err_*`, `verify_dH`, `verify_dL`, `R_tail` | convergence diagnostics |
 | `skipped` | `True` for couplings not solved in `full_bracketed` mode (NaN arrays) |
 
-**Table 6.** Content of each result dictionary.
+**Table 7.** Content of each result dictionary.
 
 **Diffusive share.** The share of the luminosity at the neutrinosphere carried by momentum bins in a diffusion regime (`regime > 0`) is
 
