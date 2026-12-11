@@ -12,6 +12,10 @@ authors:
     family-names: Macías Cárdenas
     affiliation: Instituto de Física Teórica (IFT UAM/CSIC)
     orcid: 'https://orcid.org/0000-0002-6963-4007'
+identifiers:
+  - type: url
+    value: 'https://arxiv.org/abs/2612.15469v1'
+    description: Preprint
 repository-code: 'https://github.com/Karen-Macias/Dark-Cooling'
 abstract: >-
   Calculates cooling bounds of new light particles produced
@@ -22,3 +26,6 @@ keywords:
   - Dark Matter
   - Core-Collapse Supernovae
   - Light Particles
+license: BSD-3-Clause
+version: '1.0'
+date-released: '2026-12-09'
