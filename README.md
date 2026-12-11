@@ -1,5 +1,5 @@
 # DarkCooling: dark fermion cooling bounds from a core-collapse supernova
-[![arXiv](https://img.shields.io/badge/arXiv-XXXX.XXXXX-b31b1b.svg)](https://arxiv.org/abs/2612.15469v1)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.15469-b31b1b.svg)](https://arxiv.org/abs/2612.15469v1)
 
 DarkCooling computes supernova cooling bounds on a Dirac dark fermion $\chi$ coupled to neutrinos through a vector mediator $Z'$, with $g=\sqrt{g_\nu g_\chi}$. It solves the stationary Boltzmann transport of $\chi$ through the profile of a core-collapse supernova simulation of choice, energy-resolved, and finds the couplings at which the dark luminosity exceeds the neutrino luminosity at the neutrinosphere.
 
